@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הקולות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, adult, calm. A quiet workbook for one person.
+   IDEA: a coaching worksheet you fill in at your own pace.
+   PICTURE: a soft sunrise over a calm sea, on the opening screen only.
+   COLOUR and TYPE: cream ground, deep blue ink, dusty rose accent; Assistant + Varela Round.
+   LAYOUT: one centered card, mobile first, 650 to 760px wide. */
+:root{color-scheme:light;--bg:#FAF5EE;--ink:#35506F;--acc:#94607A;--line:#DCE6EE;--chip:#8AAAC0;--pink:#E8A9B1;--gold:#E9C46A;--sky:#A9CBE0;--green:#3F8A5A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Assistant",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,button,label,.lbl,.tag,.meta,.foot{font-family:"Varela Round","Assistant",sans-serif}
+.blobs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45}
+.blobs i:nth-child(1){width:340px;height:340px;background:var(--pink);top:-80px;right:-90px}
+.blobs i:nth-child(2){width:380px;height:380px;background:var(--sky);bottom:10%;left:-140px}
+.blobs i:nth-child(3){width:300px;height:300px;background:var(--gold);bottom:-120px;right:20%;opacity:.3}
+main{max-width:720px;margin:0 auto;padding:18px 12px 28px}
+.card{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:28px;padding:22px clamp(16px,4vw,38px) 26px;box-shadow:0 10px 40px rgba(53,80,111,.07)}
+.draft{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--pink);border-radius:30px;padding:2px 12px;background:#fff8f8}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.25;margin:14px 0 4px;text-wrap:balance;font-weight:400}
+.sub{font-family:"Varela Round",sans-serif;color:var(--acc);font-size:20px;margin:0 0 14px}
+h2{font-size:clamp(22px,5vw,28px);line-height:1.3;margin:6px 0 10px;font-weight:400}
+h3{font-size:19px;color:var(--acc);margin:0 0 8px;font-weight:400}
+p{margin:0 0 12px}
+.hero{height:190px;margin:14px -4px 0;border-radius:22px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.hero svg{width:100%;height:100%;display:block}
+.meta{font-size:15px;color:var(--acc);margin:10px 0 4px}
+.prog{display:flex;gap:6px;margin-top:14px}
+.prog span{flex:1;height:8px;border-radius:8px;background:var(--line)}
+.prog span.on{background:linear-gradient(90deg,var(--sky),var(--acc))}
+label,.lbl{display:block;font-size:16px;margin:14px 0 6px}
+textarea,input[type=text]{width:100%;font:17px/1.6 "Assistant",sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(148,96,122,.2)}
+button{font-size:16px;cursor:pointer;color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled,textarea:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+.btn{min-height:50px;border-radius:30px;padding:10px 26px;border:1.5px solid var(--acc);background:transparent;color:var(--acc)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.pri:hover{background:#7f4f67}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.nav .btn{flex:1 1 150px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:48px;border-radius:30px;padding:8px 18px;border:1.5px solid var(--chip);background:#fff}
+.opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rate{display:flex;gap:4px;direction:ltr;margin-top:6px}
+.rate button{flex:1;min-height:46px;padding:0;border-radius:30px;border:1.5px solid var(--chip);background:#fff;font-size:15px}
+.rate button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:14px;margin-top:4px;direction:ltr}
+.box{border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:20px;padding:14px 18px;margin-top:16px}
+.qbox{border-inline-start:5px solid var(--pink);background:#fdf3f4;border-radius:14px;padding:12px 16px;margin-top:14px}
+.qbox b{font-family:"Varela Round",sans-serif;font-weight:400;color:var(--acc);display:block;font-size:15px}
+.take{text-align:center;background:linear-gradient(120deg,#fbe9ec,#fdf3dc);border-radius:20px;padding:16px 18px;margin-top:20px}
+.take b{display:block;font-family:"Varela Round",sans-serif;font-weight:400;color:var(--acc);font-size:15px}
+.quote{border-inline-start:3px solid var(--line);padding-inline-start:12px;margin:4px 0 6px;font-style:italic}
+.status{font-size:13px;color:#5d7a96;margin-top:18px;text-align:center}
+.status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-inline-end:6px;vertical-align:middle}
+.priv{font-size:15px;text-align:center;margin-top:18px;color:#4f6a86}
+.foot{text-align:center;font-size:14px;color:#6c86a0;margin-top:16px}
+.note{font-size:15px;color:#557190}
+.add{margin-top:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:520px}
+table.small{min-width:340px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Varela Round",sans-serif;font-weight:400;font-size:14px;color:var(--acc)}
+td ul{margin:0;padding-inline-start:18px}
+.tag{display:inline-block;font-size:13px;border-radius:20px;padding:2px 10px;white-space:nowrap;color:#35506F}
+.k-fear,.t-warn{background:#FCE1CB}.k-support,.t-excite{background:#D8F0DA}.k-know{background:#D9E8F7}.k-expect{background:#FAF0C2}.k-other,.t-other{background:#E8E3EE}
+.m-yes{background:#F6D5DB}.m-no{background:#E6E8EB}
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar{display:grid;grid-template-columns:52px 1fr 28px;align-items:center;gap:10px;font-size:15px}
+.bar .tr{height:14px;border-radius:14px;background:#E6E8EB;overflow:hidden}
+.bar .fl{height:100%;border-radius:14px;background:linear-gradient(90deg,var(--sky),var(--pink),var(--gold))}
+.delta{margin-top:10px;font-weight:600}
+.delta.up{color:var(--green)}
+.rd p{margin:0 0 8px}
+.edit{font-size:15px;color:var(--acc);font-family:"Varela Round",sans-serif}
+.flow{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.flow::before{content:"";position:absolute;top:22px;bottom:22px;inset-inline-start:21px;width:2px;background:var(--line)}
+.flow li{position:relative;display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.flow .n{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--chip);display:grid;place-items:center;font-family:"Varela Round",sans-serif;z-index:1}
+.flow .c{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.flow .c b{display:block;font-family:"Varela Round",sans-serif;font-weight:400;color:var(--acc);font-size:15px}
+.flow li.last .c{background:linear-gradient(120deg,#fbe4ea,#fdf0d2);border:2px solid var(--pink)}
+.flow li.last .n{background:var(--green);border-color:var(--green);color:#fff;font-size:20px}
+.cont{border:2px solid var(--pink);border-radius:22px;padding:16px 18px;margin-top:20px;background:#fff}
+.opt-q{margin-top:14px}.opt-q summary{cursor:pointer;font-family:"Varela Round",sans-serif;font-size:16px;color:var(--acc);min-height:44px;display:flex;align-items:center}.opt-q summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ex .opt{font-size:15px;min-height:44px;padding:6px 14px}
+.clr{margin-top:18px;text-align:center}.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underline;font-size:15px;min-height:44px;padding:6px 10px}.clr .confirm{text-align:start}
+.wa{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:6px}
+.copied{font-size:15px;color:var(--green);margin-top:6px;min-height:1em}
+.confirm{margin-top:12px;border:1.5px solid var(--acc);border-radius:18px;padding:14px;background:#fff}
+section+section{margin-top:22px}
+@media(max-width:420px){body{font-size:17px}.rate{gap:2px}.rate button{font-size:14px;min-height:44px}main{padding:12px 8px 24px}}
+@media(prefers-reduced-motion:no-preference){.enter .card{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<main id="app"></main>
+<script>
+{
+const KEYS={a:'voices-map:answers',v:'voices-map:voices',f:'voices-map:fears'};
+const TITLE='איך להחליט בלי לשאול את כולם, ולהרגיש שקט פנימי?';
+const TAKE='לא חייבים להחליט היום. מספיק שהקול שלך כבר כתוב.';
+const COPY_NOTE='הכפתור מעתיק את הסיכום כטקסט. אפשר להדביק אותו בפתקים בטלפון, בהודעה לעצמך או במסמך. הסיכום לא נשלח לאף אחת. כדאי להעתיק לפני שסוגרים את העמוד.';
+const KINDS=[['fear','דאגה או פחד'],['support','עידוד ותמיכה'],['know','עצה או עובדה שעוזרת'],['expect','ציפייה או מה שחשוב להם'],['unsure','לא בטוחה']];
+const KN=Object.fromEntries(KINDS);
+const FT=[['warn','אזהרה'],['excite','התרגשות'],['unsure','לא בטוחה']];
+const FTN=Object.fromEntries(FT);
+const FEM=['אמא','אימא','אמי','חברה','אחות','סבתא','בת','מנהלת','בוסית','גיסה','חמות','חמותי','דודה','שכנה','בתי','אחותי','חברתי','סבתי'];
+const MASC=['אבא','אבי','חבר','אח','סבא','בן','מנהל','בוס','גיס','חמי','דוד','שכן','בעלי','בני','אחי','חברי'];
+const SELF=['אני','אני עצמי','אני בעצמי','הקול שלי','הקול הפנימי'];
+const EXAMPLES=['לקבוע פגישה עם...','לנעוץ תאריך ביומן ל...','למצוא איש מקצוע בתחום','לדבר עם מישהי שכבר עשתה את זה','לברר כמה זה עולה או כמה זמן זה לוקח','לשאול שאלה אחת את...','לכתוב מה אני כבר יודעת על זה','לתת לעצמי שבוע לבדוק, בלי להחליט'];
+const TIMES={1:'דקה',2:'3 דקות',3:'3 דקות',4:'2 דקות',5:'2 דקות'};
+const emptyV=()=>({who:'',g:'',said:'',kind:'',fear:'',mine:'',helps:''});
+const emptyF=()=>({text:'',type:''});
+let A={},V=[],F=[],loaded=false,confirmOpen=false;const openHelps=new Set();
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=s=>String(s||'').trim();
+const clean=s=>t(s).replace(/[.\s]+$/,'');
+const num=x=>Number.isInteger(x)?x:null;
+const pad=()=>{while(V.length<3)V.push(emptyV());while(F.length<3)F.push(emptyF());V=V.slice(0,6);F=F.slice(0,3)};
+function load(){
+  try{A=JSON.parse(localStorage.getItem(KEYS.a))||{}}catch(e){A={}}
+  try{V=(JSON.parse(localStorage.getItem(KEYS.v))||[]).map(x=>Object.assign(emptyV(),x))}catch(e){V=[]}
+  try{F=(JSON.parse(localStorage.getItem(KEYS.f))||[]).map(x=>Object.assign(emptyF(),x))}catch(e){F=[]}
+  pad();
+}
+function save(){try{localStorage.setItem(KEYS.a,JSON.stringify(A));localStorage.setItem(KEYS.v,JSON.stringify(V));localStorage.setItem(KEYS.f,JSON.stringify(F))}catch(e){}}
+
+/* gender and self */
+const isSelf=v=>SELF.includes(t(v.who));
+function autoG(who){
+  const words=t(who).split(/[\s,.\-־"'״׳()؟?!:;]+/).filter(Boolean);
+  for(const w0 of words){for(const w of [w0,w0.length>2&&w0[0]==='ה'?w0.slice(1):'']){if(!w)continue;if(FEM.includes(w))return 'f';if(MASC.includes(w))return 'm'}}
+  return 'n';
+}
+const G=v=>v.g||autoG(v.who);
+const recorded=v=>t(v.who)||t(v.said);
+const nm=(v,i)=>t(v.who)||('קול '+(i+1));
+const voices=()=>V.map((v,i)=>({v,i,name:nm(v,i)})).filter(x=>recorded(x.v));
+function saidLabel(v){if(isSelf(v))return 'מה אני אומרת לעצמי?';return {f:'מה היא אומרת לי?',m:'מה הוא אומר לי?',n:'מה הקול הזה אומר לי?'}[G(v)]}
+const behindQ=g=>({f:'מה עומד מאחורי מה שהיא אומרת?',m:'מה עומד מאחורי מה שהוא אומר?',n:'מה עומד מאחורי מה שנאמר?'}[g]);
+const helpsL=g=>({f:'מה בדברים שלה עוזר לי?',m:'מה בדברים שלו עוזר לי?',n:'מה בדברים האלה עוזר לי?'}[g]);
+const FEARL={fear:{f:'הפחד שלה',m:'הפחד שלו',n:'הפחד של הקול הזה'},support:{f:'מה היא רואה בזה?',m:'מה הוא רואה בזה?',n:'מה הקול הזה רואה בזה?'},know:{f:'איזו עצה או עובדה היא נותנת לי?',m:'איזו עצה או עובדה הוא נותן לי?',n:'איזו עצה או עובדה הקול הזה נותן לי?'},expect:{f:'מה חשוב לה?',m:'מה חשוב לו?',n:'מה חשוב לקול הזה?'},unsure:{f:'מה אולי עומד מאחורי דבריה?',m:'מה אולי עומד מאחורי דבריו?',n:'מה אולי עומד מאחורי הדברים?'}};
+const fearL=(k,g)=>(FEARL[k]||FEARL.unsure)[g];
+const mineQ=k=>k==='fear'?'האם זה גם פחד שלי?':k?'האם זה גם מה שאני מרגישה?':'האם זה גם שלי?';
+const items=s=>String(s||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(Boolean);
+const fearsUsed=()=>F.map((f,i)=>({f,i,it:items(f.text)})).filter(x=>x.it.length||x.f.type);
+const withVav=s=>/^[א-ת]/.test(s)?'ו'+s:'ו-'+s;
+function join(arr){if(arr.length<2)return arr.join('');return arr.slice(0,-1).join(', ')+' '+withVav(arr[arr.length-1])}
+
+/* shared bits */
+const D=()=>loaded?'':' disabled';
+const draft='';
+const status='<div class="status" role="status">נשמר במכשיר</div>';
+const foot='<div class="foot">מפת הקולות · בקצב שלך</div>';
+const opt=(act,on,label)=>`<button type="button" class="opt" data-act="${act}" aria-pressed="${on?'true':'false'}"${D()}>${esc(label)}</button>`;
+function rating(field,label){
+  const v=num(A[field]);let b='';
+  for(let n=0;n<=10;n++)b+=`<button type="button" data-act="rate:${field}:${n}" aria-pressed="${v===n}" aria-label="${n}"${D()}>${n}</button>`;
+  return `<div role="group" aria-label="${esc(label)}"><div class="rate">${b}</div><div class="ends"><span>0 · כמעט לא ברור</span><span>10 · ברור מאוד</span></div></div>`;
+}
+const hasData=()=>Object.values(A).some(x=>x!==''&&x!=null)||V.some(v=>Object.values(v).some(Boolean))||F.some(f=>f.text||f.type);
+const clearBox=()=>!hasData()?'':`<div class="clr"><button type="button" class="linkbtn" data-act="clear">מחיקת כל התשובות ופתיחת טופס נקי</button>${confirmOpen?`<div class="confirm" role="alertdialog" aria-labelledby="cq"><p id="cq">זה ימחק את כל התשובות שכתבת כאן. אי אפשר לשחזר.</p><div class="opts"><button type="button" class="btn pri" data-act="clear-yes">כן, למחוק הכול</button><button type="button" class="btn" data-act="clear-no">ביטול</button></div></div>`:''}</div>`;
+const btn=(route,label,pri)=>`<button type="button" class="btn${pri?' pri':''}" data-act="go:${route}">${esc(label)}</button>`;
+function stepShell(n,title,body){
+  let segs='';for(let i=1;i<=5;i++)segs+=`<span class="${i<=n?'on':''}"></span>`;
+  const back=n===1?btn('','חזרה להתחלה'):btn('s'+(n-1),'לשלב הקודם');
+  const next=n===5?btn('summary','לתוצאה שלי',1):btn('s'+(n+1),'לשלב הבא',1);
+  return `<div class="card">${draft}
+  <div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${n}" aria-label="התקדמות: שלב ${n} מתוך 5">${segs}</div>
+  <div class="meta">שלב ${n} מתוך 5 · ${TIMES[n]}</div>
+  <h2>${esc(title)}</h2>${body}${status}<div class="nav">${back}${next}</div>${clearBox()}</div>${foot}`;
+}
+const ta=(id,path,val,rows,max,label,extra='')=>`<label for="${id}"${extra}>${esc(label)}</label><textarea id="${id}" data-f="${path}" rows="${rows}" maxlength="${max}"${D()}>${esc(val)}</textarea>`;
+
+const HERO=`<svg viewBox="0 0 700 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD8EA"/><stop offset=".55" stop-color="#F3CBD2"/><stop offset="1" stop-color="#F8DDB0"/></linearGradient>
+<radialGradient id="sn" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3D6"/><stop offset=".55" stop-color="#F7D58E"/><stop offset="1" stop-color="#F7D58E" stop-opacity="0"/></radialGradient>
+<linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C2C9"/><stop offset=".4" stop-color="#A9C7DC"/><stop offset="1" stop-color="#8FB3CE"/></linearGradient></defs>
+<rect width="700" height="190" fill="url(#sk)"/><circle cx="350" cy="118" r="90" fill="url(#sn)"/><circle cx="350" cy="118" r="34" fill="#FFE7B3"/>
+<path d="M0 60 q90 -14 180 0 t180 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+<path d="M430 40 q70 -10 140 0 t130 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/>
+<rect y="116" width="700" height="74" fill="url(#se)"/>
+<g stroke="#FFF3D6" stroke-linecap="round" opacity=".8"><path d="M318 128h64" stroke-width="3"/><path d="M300 140h100" stroke-width="2.5"/><path d="M326 152h48" stroke-width="2"/><path d="M290 166h120" stroke-width="1.5" opacity=".6"/></g>
+<g stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"><path d="M40 150 q30 -5 60 0"/><path d="M560 140 q30 -5 60 0"/><path d="M150 172 q40 -6 80 0"/><path d="M480 176 q40 -6 80 0"/></g></svg>`;
+
+/* screens */
+function home(){
+  return `<div class="card">${draft}<div class="hero">${HERO}</div>
+  <h1>${esc(TITLE)}</h1><p class="sub">מפת הקולות</p>
+  <p>עשר דקות, ובסוף תקבלי סיכום של מה שכתבת: מה אמרו לך, מה מזה באמת שלך, ומה את רוצה.</p>
+  <div class="box"><h3>לפני שמתחילות</h3><p>כשיש התלבטות פתוחה, קל להרגיש שכולם מדברים בבת אחת: בן הזוג, אמא, חברה, הקולגה, והקול הפנימי שלך שנבלע ביניהם. התרגיל הזה לא מבקש ממך להחליט. הוא רק מפריד בין הקולות, כדי שתוכלי לשמוע את שלך.</p></div>
+  <div class="lbl" id="bl">כמה ברור לי עכשיו מה הכיוון שלי? (חצי דקה)</div>${rating('before','כמה ברור לי עכשיו מה הכיוון שלי?')}
+  <div class="nav"><button type="button" class="btn pri" data-act="go:s1">מתחילות</button></div>
+  ${status}<p class="priv">התשובות לא נשלחות לאף אחת. הן נשמרות רק במכשיר שלך, ואפשר למחוק אותן בכל שלב.</p>${clearBox()}</div>${foot}`;
+}
+function s1(){
+  return stepShell(1,'ההתלבטות שלי',`<p>כתבי במשפט אחד את ההתלבטות שלך. לדוגמה: "להישאר בעבודה הנוכחית או לחפש משהו אחר", או "ללמוד תחום חדש".</p>
+  ${ta('dl','a.dilemma',A.dilemma,3,400,'ההתלבטות שלי')}`);
+}
+function s2(){
+  const cards=V.map((v,i)=>{const g=v.g;return `<div class="box"><h3>קול ${i+1}</h3>
+    <label for="w${i}">מי? (למשל: אמא, בן הזוג, חברה, "מה יגידו")</label><input type="text" id="w${i}" data-f="v.${i}.who" maxlength="60" value="${esc(v.who)}"${D()}>
+    <div class="lbl" id="gq${i}">הקול הזה הוא:</div><div class="opts" role="group" aria-labelledby="gq${i}">${opt(`vg:${i}:f`,g==='f','היא')}${opt(`vg:${i}:m`,g==='m','הוא')}${opt(`vg:${i}:n`,g==='n','ניטרלי')}</div>
+    ${ta('s'+i,`v.${i}.said`,v.said,2,400,saidLabel(v),` id="sl${i}"`)}</div>`}).join('');
+  const add=V.length<6?`<button type="button" class="btn add" data-act="addv"${D()}>הוספת קול</button>`:'';
+  return stepShell(2,'מי אמר מה?',`<p>רשמי כל מי שיש לו או לה דעה על ההתלבטות שלך, אנשים אמיתיים או "מה יגידו". כתבי מה נאמר לך, במילים שלהם. אל תסנני עדיין. אפשר לסמן אם מדובר באישה או בגבר, והשאלות יתאימו את עצמן.</p>
+  <p class="note">גם קול פנימי נחשב, למשל "מה אם אכשל" או "אני לא מסוגלת". אפשר לכתוב אותו כאן כמו כל קול אחר.</p>${cards}${add}`);
+}
+function s3(){
+  const list=voices();
+  let body=`<p>עברי על כל קול שרשמת וסמני מה עומד מאחורי מה שנאמר. לפעמים זה פחד או דאגה, ולפעמים עידוד, עצה מועילה או ציפייה. אם הקול אמר "זה רעיון טוב", זה לא אומר שיש שם פחד. אחר כך סמני אם זה גם שלך.</p>`;
+  if(!list.length)return stepShell(3,'של מי זה?',body+`<div class="box"><p>עוד לא רשמת קולות. אפשר לחזור לשלב הקודם ולכתוב אפילו קול אחד.</p>${btn('s2','לשלב 2')}</div>`);
+  body+=list.map(({v,i,name})=>{const g=G(v);return `<div class="box"><h3>${esc(name)}</h3>${t(v.said)?`<p class="quote">${esc(v.said)}</p>`:''}
+    <div class="lbl" id="kq${i}">${behindQ(g)}</div><div class="opts" role="group" aria-labelledby="kq${i}">${KINDS.map(([k,l])=>opt(`vk:${i}:${k}`,v.kind===k,l)).join('')}</div>
+    ${ta('fr'+i,`v.${i}.fear`,v.fear,2,400,fearL(v.kind,g))}
+    <div class="lbl" id="mq${i}">${mineQ(v.kind)}</div><div class="opts" role="group" aria-labelledby="mq${i}">${opt(`vm:${i}:yes`,v.mine==='yes','כן')}${opt(`vm:${i}:no`,v.mine==='no','לא')}</div>
+    <details class="opt-q" data-i="${i}"${t(v.helps)||openHelps.has(i)?' open':''}><summary>${helpsL(g)} (לא חובה)</summary>${ta('hp'+i,`v.${i}.helps`,v.helps,2,400,helpsL(g),' class="sr"')}</details>
+    ${v.kind==='fear'?'<div class="qbox"><b>שאלה שעוזרת</b>אם הדאגה הזאת לא הייתה שם בכלל, מה היית בוחרת לעשות?</div>':''}</div>`}).join('');
+  return stepShell(3,'של מי זה?',body);
+}
+function s4(){
+  const cards=F.map((f,i)=>`<div class="box"><h3>פחד ${i+1}</h3>${ta('ft'+i,`f.${i}.text`,f.text,2,300,'מה מפחיד אותי בצעד הזה?')}
+    <div class="lbl" id="tq${i}">איזה סוג פחד זה?</div><div class="opts" role="group" aria-labelledby="tq${i}">${FT.map(([k,l])=>opt(`ft:${i}:${k}`,f.type===k,l)).join('')}</div></div>`).join('');
+  return stepShell(4,'הפחדים שלי',`<p>כמעט כל החלטה חשובה מביאה איתה פחד. לא כל פחד אומר את אותו דבר, ואין כאן תשובה לא נכונה. כתבי מה מפחיד אותך בצעד עצמו, ואז סמני איזה סוג פחד זה. אם יש כמה פחדים, אפשר לכתוב כל אחד בשורה נפרדת או להפריד ביניהם בפסיק.</p>
+  <div class="box"><p><b>פחד אזהרה:</b> משהו בך אומר "עצרי, זה לא בטוח". יש לו בדרך כלל סיבה ממשית, כמו כסף שחסר או סיכון שאפשר לראות. כדאי להקשיב לו ולבדוק אותו.</p></div>
+  <div class="box"><p><b>פחד התרגשות:</b> הלב דופק כי זה חשוב לך ומשהו חדש מתחיל, כמו לפני נסיעה או הופעה. אפשר לצאת איתו לדרך.</p></div>
+  <p class="note" style="margin-top:12px">אם את לא בטוחה, סמני "לא בטוחה". גם זה מידע טוב.</p>${cards}
+  <div class="qbox"><b>שאלה שעוזרת</b>אם הפחד הזה לא היה קיים, מה היית בוחרת? מה זה אומר לך על מה שחשוב לך באמת?</div>`);
+}
+function s5(){
+  return stepShell(5,'הקול שלי',`<p>קחי נשימה איטית, והשלימי את המשפטים בלי לחשוב יותר מדי.</p>
+  ${ta('wt','a.want',A.want,2,300,'מה שאני באמת רוצה זה')}
+  <p class="note" style="margin-top:6px">אם עוד לא ברור מה את רוצה, זה בסדר. כתבי כאן מה את כן יודעת שאת לא רוצה.</p>
+  ${ta('nw','a.notwant',A.notwant,2,300,'מה אני יודעת שאני לא רוצה')}
+  ${ta('st','a.step',A.step,2,300,'הצעד הכי קטן שאני יכולה לעשות השבוע')}
+  <div class="lbl" id="exq">לא בטוחה מה לכתוב? אפשר לבחור דוגמה ולהשלים אותה:</div>
+  <div class="opts ex" role="group" aria-labelledby="exq">${EXAMPLES.map((x,i)=>`<button type="button" class="opt" data-act="ex:${i}"${D()}>${esc(x)}</button>`).join('')}</div>
+  <div class="box"><h3>כמה ברור לי עכשיו מה הכיוון שלי, אחרי התרגיל? (חצי דקה)</h3><p>בסולם 0 עד 10, כמה ברור לך הכיוון עכשיו?</p>${rating('after','כמה ברור לך הכיוון עכשיו?')}
+  <p class="note" style="margin-top:10px">בדרך כלל המספר עולה. גם עלייה של נקודה אחת אומרת שמשהו בך כבר זז קדימה.</p></div>
+  <div class="take"><b>משפט לקחת איתך</b>${TAKE}</div>`);
+}
+
+/* readings */
+function readVoices(){
+  const L=voices();
+  if(!L.length)return ['עוד לא רשמת קולות, ולכן אין עוד מה לקרוא כאן. אפשר לחזור לשלב 2 ולכתוב אפילו קול אחד.'];
+  const out=[],self=L.filter(x=>isSelf(x.v)),others=L.filter(x=>!isSelf(x.v));
+  const inc=self.length?', כולל הקול שלך עצמך':'';
+  out.push(L.length===1?`רשמת קול אחד שמשפיע על ההתלבטות שלך${inc}.`:`רשמת ${L.length} קולות שמשפיעים על ההתלבטות שלך${inc}.`);
+  [['support','קולות שמעודדים ותומכים: '],['know','קולות שנותנים עצה או עובדה שעוזרת: '],['expect','קולות שמביאים ציפייה או את מה שחשוב להם: ']].forEach(([k,p])=>{const n=others.filter(x=>x.v.kind===k).map(x=>x.name);if(n.length)out.push(p+n.join(', ')+'.')});
+  const fear=others.filter(x=>x.v.kind==='fear'),no=fear.filter(x=>x.v.mine==='no'),yes=fear.filter(x=>x.v.mine==='yes');
+  if(no.length===1){const x=no[0],g=G(x.v);out.push(g==='n'?`הדאגה של ${x.name} היא לא שלך. את לא חייבת לשאת אותה.`:`הדאגה של ${x.name} היא ${g==='f'?'שלה':'שלו'} ולא שלך. את לא חייבת לשאת אותה.`)}
+  else if(no.length>1)out.push(`הדאגות של ${join(no.map(x=>x.name))} הן לא שלך. את לא חייבת לשאת אותן.`);
+  if(yes.length===1)out.push(`הדאגה של ${yes[0].name} נוגעת גם בך. כדאי להסתכל עליה מקרוב.`);
+  else if(yes.length>1)out.push(`הדאגות של ${join(yes.map(x=>x.name))} נוגעות גם בך. כלומר, יש כאן דאגה שגם את מרגישה. כדאי להסתכל עליה מקרוב.`);
+  const exNo=others.filter(x=>x.v.kind==='expect'&&x.v.mine==='no').map(x=>x.name);
+  if(exNo.length===1)out.push(`${exNo[0]}: הציפייה הזאת לא שלך. מותר לך לבחור אחרת.`);
+  else if(exNo.length>1)out.push(`${join(exNo)}: הציפיות האלה לא שלך. מותר לך לבחור אחרת.`);
+  self.filter(x=>t(x.v.said)).forEach(x=>out.push(x.v.kind==='fear'?`גם הקול הפנימי שלך נשמע כאן: "${clean(x.v.said)}". זה קול של פחד. הוא אמיתי, ועדיין לא הוא שצריך להחליט. מה הוא מנסה לשמור עלייך?`:`גם הקול הפנימי שלך נשמע כאן: "${clean(x.v.said)}". שימי לב אליו: האם הוא מקרב אותך למה שאת רוצה, או מרחיק אותך ממנו?`));
+  if(L.some(x=>!x.v.kind))out.push('בחלק מהקולות עוד לא סימנת מה עומד מאחורי מה שנאמר. אפשר לחזור לשלב 3.');
+  const h=L.filter(x=>clean(x.v.helps));
+  if(h.length){out.push('מה שעוזר לך ממה שאמרו:');h.forEach(x=>out.push(`${x.name}: ${clean(x.v.helps)}`))}
+  return out;
+}
+function readFears(){
+  const U=fearsUsed();
+  if(!U.length)return ['עוד לא רשמת פחדים. אפשר לחזור לשלב 4, וגם "לא בטוחה" היא תשובה טובה.'];
+  const w=U.some(x=>x.f.type==='warn'),e=U.some(x=>x.f.type==='excite'),out=[];
+  out.push(w&&e?'יש אצלך גם פחדי אזהרה וגם פחדי התרגשות. את האזהרות כדאי לבדוק, ואת ההתרגשות אפשר לקחת איתך.':w?'הפחדים שסימנת הם פחדי אזהרה. זה לא אומר לוותר. זה אומר שיש דברים ממשיים לבדוק לפני הצעד, ואחרי שבודקים, הפחד בדרך כלל נרגע.':e?'הפחדים שסימנת הם בעיקר פחדי התרגשות. זה סימן שהצעד חשוב לך, ושאפשר לצאת איתו לדרך.':'סימנת "לא בטוחה" ברוב הפחדים. זה מידע טוב: עוד לא ברור איזה פחד מזהיר אותך ואיזה מרגש אותך, וזה משהו שאפשר לברר.');
+  U.forEach(x=>{if(!x.it.length){out.push('באחד הפחדים סימנת סוג, אבל עוד לא כתבת מה מפחיד אותך. אפשר לחזור לשלב 4 ולהוסיף כמה מילים.');return}
+    const q=x.it.map(s=>`"${s}"`).join(', ');if(x.it.length>1){out.push(x.f.type==='warn'?`${q}: אלה פחדי אזהרה. אם הם לא היו שם, מה היית בוחרת? ומה אפשר לעשות כדי שהם לא יתממשו? את זה כדאי לבדוק לפני הצעד.`:x.f.type==='excite'?`${q}: הפחדים האלה מראים כמה זה חשוב לך. אם הם לא היו שם, מה היית בוחרת? ומי או מה יכול לעזור לך להרגיש בטוחה יותר בצעד?`:`${q}: עוד לא ברור אם הפחדים האלה מזהירים או מרגשים. אם הם לא היו שם, מה היית בוחרת? ומה היית רוצה לברר?`);return}
+    out.push(x.f.type==='warn'?`${q}: זה פחד אזהרה. אם הוא לא היה שם, מה היית בוחרת? ומה אפשר לעשות כדי שהוא לא יתממש? את זה כדאי לבדוק לפני הצעד.`:x.f.type==='excite'?`${q}: הפחד הזה מראה כמה זה חשוב לך. אם הוא לא היה שם, מה היית בוחרת? ומי או מה יכול לעזור לך להרגיש בטוחה יותר בצעד?`:`${q}: עוד לא ברור אם הפחד הזה מזהיר או מרגש. אם הוא לא היה שם, מה היית בוחרת? ומה היית רוצה לברר?`)});
+  return out;
+}
+function readDir(){
+  const out=[],b=num(A.before),a=num(A.after);
+  if(t(A.dilemma))out.push('ההתלבטות שלך: '+t(A.dilemma));
+  out.push(clean(A.want)?`מה שאת באמת רוצה: ${clean(A.want)}.`:'עוד לא כתבת מה את באמת רוצה. אפשר להשלים בשלב 5.');
+  if(clean(A.notwant))out.push(`מה שאת יודעת שאת לא רוצה: ${clean(A.notwant)}.`);
+  if(clean(A.step)){out.push(`הצעד הקטן שלך השבוע: ${clean(A.step)}.`);out.push('כדי שזה יקרה, כדאי להחליט: באיזה יום השבוע תעשי את זה, ומה יעזור לך להתחיל?')}
+  if(b===null||a===null)out.push('כדי לראות אם הבהירות השתנתה, צריך לסמן את שני המספרים: בהתחלה ובשלב 5.');
+  else if(a>b)out.push(`הבהירות שלך עלתה מ-${b} ל-${a} בסולם 0 עד 10. כלומר, הכיוון ברור לך יותר ממה שהיה בתחילת התרגיל.`);
+  else if(a===b)out.push(`הבהירות שלך נשארה ${a} מתוך 10. זה בסדר. לפעמים הבהירות מגיעה אחרי שהצעד הקטן נעשה, ולא לפניו.`);
+  else out.push(`הבהירות ירדה מ-${b} ל-${a}. זה קורה כשמסתכלים על דברים שלא הסתכלנו עליהם קודם, וזה חלק מהדרך. כדאי לחזור לפחדים ולבדוק מה עולה.`);
+  return out;
+}
+const SECTIONS=()=>[['מה בלט במפת הקולות',readVoices(),'s3'],['מה הפחדים שלך אומרים',readFears(),'s4'],['הכיוון שלך',readDir(),'s5']];
+const mineTxt=m=>m==='yes'?'גם שלי':m==='no'?'לא שלי':'לא סומן';
+
+function summary(){
+  const b=num(A.before),a=num(A.after),L=voices(),U=fearsUsed();
+  const bar=(l,v)=>`<div class="bar"><span>${l}</span><div class="tr"><div class="fl" style="width:${v===null?0:v*10}%"></div></div><b>${v===null?'':v}</b></div>`;
+  let delta='';if(b!==null&&a!==null){const d=a-b;delta=d>0?`<p class="delta up">הבהירות עלתה ב-${d}</p>`:d===0?'<p class="delta">הבהירות נשארה כמו שהייתה</p>':`<p class="delta">הבהירות ירדה ב-${-d}</p>`}
+  const vt=L.length?`<div class="scroll"><table><thead><tr><th>קול</th><th>מה עומד מאחוריו</th><th>גם שלי?</th><th>מה עוזר לי</th></tr></thead><tbody>${L.map(({v,name})=>`<tr><td>${esc(name)}</td><td><span class="tag ${v.kind&&v.kind!=='unsure'?'k-'+v.kind:'k-other'}">${v.kind?KN[v.kind]:'לא סומן'}</span></td><td>${v.mine?`<span class="tag m-${v.mine}">${mineTxt(v.mine)}</span>`:'לא סומן'}</td><td>${esc(clean(v.helps))||'-'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">עוד לא רשמת קולות.</p>';
+  const ftab=U.length?`<div class="scroll"><table class="small"><thead><tr><th>פחד</th><th>סוג</th></tr></thead><tbody>${U.map(({f,it})=>`<tr><td>${it.length>1?'<ul>'+it.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':esc(it[0]||'פחד ללא ניסוח')}</td><td><span class="tag ${f.type==='warn'?'t-warn':f.type==='excite'?'t-excite':'t-other'}">${f.type&&f.type!=='unsure'?FTN[f.type]:f.type?'לא בטוחה':'לא סומן'}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">עוד לא רשמת פחדים.</p>';
+  const rd=SECTIONS().map(([h,lines,r])=>`<div class="box rd"><h3>${h}</h3>${lines.map(l=>`<p>${esc(l)}</p>`).join('')}<a href="#${r}" class="edit">לחזור ולערוך</a></div>`).join('');
+  const sup=L.filter(x=>x.v.kind==='support'||x.v.kind==='know').length,fr=L.filter(x=>x.v.kind==='fear').length;
+  const wc=U.filter(x=>x.f.type==='warn').reduce((s,x)=>s+Math.max(1,x.it.length),0),ec=U.filter(x=>x.f.type==='excite').reduce((s,x)=>s+Math.max(1,x.it.length),0);
+  const my=clean(A.want)||clean(A.notwant);
+  const flow=[['ההתלבטות',t(A.dilemma)||'עוד לא נכתב'],['הקולות',L.length?`סך הכול ${L.length}. מעודדים או נותנים עצה: ${sup}. מביעים דאגה: ${fr}.`:'עוד לא נרשמו קולות'],['הפחדים',U.length?`פחדי אזהרה לבדוק: ${wc}. פחדי התרגשות לקחת איתי: ${ec}.`:'עוד לא נרשמו פחדים'],['הקול שלי',my?(clean(A.want)?my:'מה שאני לא רוצה: '+my):'עוד לא נכתב'],['הבהירות',b!==null&&a!==null?`מ-${b} ל-${a} מתוך 10`:'עוד לא סומנו שני המספרים']];
+  const copyBtn=`<button type="button" class="btn pri" data-act="copy">העתקת הסיכום</button><div class="copied" aria-live="polite"></div>`;
+  const conf=confirmOpen?`<div class="confirm" role="alertdialog" aria-labelledby="cq"><p id="cq">זה ימחק את כל התשובות שכתבת כאן. אי אפשר לשחזר.</p><div class="opts"><button type="button" class="btn pri" data-act="clear-yes">כן, למחוק הכול</button><button type="button" class="btn" data-act="clear-no">ביטול</button></div></div>`:'';
+  return `<div class="card">${draft}<h1>מפת הקולות שלך מוכנה</h1>
+  <p>זה מה שיצא מהתרגיל שעשית: הקולות, הפחדים והכיוון שלך במקום אחד. זו לא החלטה בשבילך, רק תמונה ברורה של מה שכתבת. ההחלטה נשארת אצלך.</p>
+  <div class="box">${copyBtn}<p class="note" style="margin:8px 0 0">${COPY_NOTE}</p></div>
+  <section class="box"><h3>התוצאה במבט אחד</h3><div class="bars">${bar('לפני',b)}${bar('אחרי',a)}</div>${delta}</section>
+  <section><h3>הקולות שלי</h3>${vt}</section>
+  <section><h3>הפחדים שלי</h3>${ftab}</section>
+  <section>${rd}</section>
+  <section><h3>מההתלבטות אל הצעד הראשון</h3><ol class="flow">${flow.map(([h,x],i)=>`<li><span class="n" aria-hidden="true">${i+1}</span><div class="c"><b>${h}</b>${esc(x)}</div></li>`).join('')}
+  <li class="last"><span class="n" aria-hidden="true">✓</span><div class="c"><b>הצעד הראשון שלי</b>${esc(clean(A.step))||'עוד לא כתבת צעד. אפשר להשלים בשלב 5.'}</div></li></ol></section>
+  <div class="cont"><h3>רוצה להמשיך מכאן?</h3><p>${!clean(A.step)||(a!==null&&a<=4)||(a!==null&&b!==null&&a<=b)?'לפעמים קשה לראות את הכיוון לבד, וזה בסדר. בשיחה אחת אפשר לעשות את זה יחד, בקצב שלך.':'הצעד הראשון שלך כבר כתוב. מכאן אפשר להמשיך יחד, עד שהבהירות הזו תהפוך להחלטה.'}</p><p>אני אורית בן שפר, מאמנת אישית, עם רקע במשפטים ובחינוך. אני מלווה נשים שמתייעצות שוב ושוב עם כולם, מחפשות אישור או הכוונה, ומתקשות לסמוך על הקול שלהן, או שכבר לא מוצאות אותו. ביחד אנחנו מאתרות את הקול והרצון שלך בתוך כל הקולות, כדי שגם אם התייעצת עוד ועוד, תדעי בסוף לבחור את מה שטוב לך ולחיים שלך.</p><a class="btn pri wa" href="https://wa.me/972559918945?text=%D7%94%D7%99%D7%99%20%D7%90%D7%95%D7%A8%D7%99%D7%AA%2C%20%D7%A2%D7%A9%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%9E%D7%A4%D7%AA%20%D7%94%D7%A7%D7%95%D7%9C%D7%95%D7%AA%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%99%D7%97%D7%94" target="_blank" rel="noopener">לשיחה איתי בוואטסאפ</a><p class="note" style="text-align:center;margin:8px 0 0">או בטלפון: <span dir="ltr">055-991-8945</span></p></div>
+  <div class="take"><b>משפט לקחת איתך</b>${TAKE}</div>
+  <div class="box" style="text-align:center">${copyBtn}</div>
+  <div style="margin-top:18px"><button type="button" class="btn" data-act="clear">מחיקת כל התשובות מהמכשיר</button>${conf}</div>
+  ${status}<div class="nav">${btn('s5','לשלב האחרון')}${btn('','חזרה להתחלה')}</div></div>${foot}`;
+}
+function copyText(){
+  const b=num(A.before),a=num(A.after),L=voices(),U=fearsUsed(),o=[];
+  o.push('מפת הקולות שלך מוכנה',TITLE,'',`הצעד הראשון שלי: ${clean(A.step)||'עוד לא נכתב'}`,'');
+  o.push('הקולות שלי','קול | מה עומד מאחוריו | גם שלי? | מה עוזר לי');
+  L.forEach(({v,name})=>o.push(`${name} | ${v.kind?KN[v.kind]:'לא סומן'} | ${mineTxt(v.mine)} | ${clean(v.helps)||'-'}`));
+  o.push('','הפחדים שלי','פחד | סוג');
+  U.forEach(({f,it})=>o.push(`${it.join(', ')||'פחד ללא ניסוח'} | ${f.type?FTN[f.type]:'לא סומן'}`));
+  o.push('',`בהירות: לפני ${b??'לא סומן'}, אחרי ${a??'לא סומן'} (מתוך 10)`);
+  SECTIONS().forEach(([h,lines])=>o.push('',h,...lines));
+  o.push('',TAKE,'','לשיחה עם אורית בן שפר בוואטסאפ: 055-991-8945');
+  return o.join('\n');
+}
+async function doCopy(el){
+  const txt=copyText();let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+    try{const x=document.createElement('textarea');x.value=txt;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e2){}}
+  const msg=el.parentElement.querySelector('.copied');
+  if(msg)msg.textContent=ok?'הועתק. אפשר להדביק ולשמור.':'ההעתקה לא הצליחה. נסי שוב.';
+}
+
+/* routing */
+const ROUTES={'':home,s1,s2,s3,s4,s5,summary};
+const route=()=>{const h=location.hash.replace('#','');return ROUTES[h]?h:''};
+function render(){document.getElementById('app').innerHTML=ROUTES[route()]()}
+function go(r){confirmOpen=false;if(route()===r){render();window.scrollTo(0,0);return}if(r)location.hash=r;else history.replaceState(null,'',location.pathname+location.search),onHash()}
+function onHash(){confirmOpen=false;render();window.scrollTo(0,0);const m=document.getElementById('app');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
+window.addEventListener('hashchange',onHash);
+
+const app=document.getElementById('app');
+app.addEventListener('input',e=>{
+  const p=e.target.dataset.f;if(!p)return;const [o,i,k]=p.split('.'),val=e.target.value;
+  if(o==='a')A[i]=val;else if(o==='v'){V[+i][k]=val;if(k==='who'){const l=document.getElementById('sl'+i);if(l)l.textContent=saidLabel(V[+i])}}else F[+i][k]=val;
+  save();
+});
+app.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.opt-q')){const i=+d.dataset.i;d.open?openHelps.add(i):openHelps.delete(i)}},true);
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const [act,x,y]=b.dataset.act.split(':');const x0=x;
+  if(act==='go')return go(x||'');
+  if(act==='rate')A[x]=+y;
+  else if(act==='vg')V[+x].g=V[+x].g===y?'':y;
+  else if(act==='vk')V[+x].kind=y;
+  else if(act==='vm')V[+x].mine=V[+x].mine===y?'':y;
+  else if(act==='ft')F[+x].type=F[+x].type===y?'':y;
+  else if(act==='addv'){if(V.length<6)V.push(emptyV());save();render();const n=document.getElementById('w'+(V.length-1));if(n)n.focus();return}
+  else if(act==='ex'){const ta=document.getElementById('st');let x=EXAMPLES[+x0].replace(/\.\.\.$/,' ');const cur=ta.value.trim();ta.value=cur?cur+', '+x:x;A.step=ta.value;save();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);return}
+  else if(act==='copy')return doCopy(b);
+  else if(act==='clear'){confirmOpen=true;render();const c=app.querySelector('[data-act=clear-yes]');if(c)c.focus();return}
+  else if(act==='clear-no'){confirmOpen=false;render();return}
+  else if(act==='clear-yes'){try{Object.values(KEYS).forEach(k=>localStorage.removeItem(k))}catch(err){}A={};V=[];F=[];openHelps.clear();pad();return go('')}
+  else return;
+  save();const id=b.dataset.act,sy=window.scrollY;render();window.scrollTo(0,sy);const nb=app.querySelector(`[data-act="${id}"]`);if(nb)nb.focus({preventScroll:true});
+});
+
+render();load();loaded=true;render();
+}
+</script>
+</body>
+</html>
